@@ -1,0 +1,22 @@
+{
+  "name": "mzigo-parcel-system",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "env": "node server/src/scripts/make-env.js",
+    "db:init": "npm run db:init -w server",
+    "seed": "npm run seed -w server",
+    "create-transporter": "npm run create-transporter -w server --",
+    "dev": "concurrently -k -n api,web \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client",
+    "start": "npm start -w server",
+    "test": "npm test -w server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.5"
+  }
+}

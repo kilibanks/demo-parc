@@ -7,6 +7,7 @@ import { customerRoutes } from './routes/customer.js';
 import { messageRoutes } from './routes/messages.js';
 import { transporterRoutes } from './routes/transporter.js';
 import { publicRoutes } from './routes/public.js';
+import { adminRoutes } from './routes/admin.js';
 
 export function createApp() {
   const app = express();
@@ -33,6 +34,7 @@ export function createApp() {
   app.use('/api/my', customerRoutes);
   app.use('/api/parcels', messageRoutes);
   app.use('/api/transport', transporterRoutes);
+  app.use('/api/admin', adminRoutes);
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found.' }));
 
   // After `npm run build`, this server also serves the web pages.

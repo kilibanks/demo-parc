@@ -6,6 +6,7 @@ import {
   PARCEL_SELECT, addEvent, insertParcel, listEvents, presentParcel, smsSenderCode,
 } from '../domain.js';
 import { fail, id, number, requirePhone, text } from '../util.js';
+import { sendSms } from '../sms.js';
 
 export const customerRoutes = Router();
 customerRoutes.use(authenticate, requireRole('customer'));
@@ -71,6 +72,21 @@ customerRoutes.post('/parcels', limit(20, 60), async (req, res) => {
   smsSenderCode(parcel); // The receiver gets the code once the parcel is physically received.
   const row = await one(`${PARCEL_SELECT} WHERE p.id = $1`, [parcel.id]);
   res.status(201).json({ parcel: presentParcel(row, { withCode: true }) });
+});
+
+customerRoutes.post('/parcels/:id/confirm', async (req, res) => {
+  const row = await ownParcel(req);
+  if (row.receiver_phone !== req.user.phone) fail(403, 'Only the receiver can confirm delivery.');
+  await transaction(async (tx) => {
+    const done = await tx.one(
+      `UPDATE parcels SET status = 'collected', collected_at = now(), collected_by = $2
+       WHERE id = $1 AND status = 'arrived' RETURNING id`,
+      [row.id, req.user.name]);
+    if (!done) fail(409, 'This parcel is not waiting for delivery confirmation.');
+    await addEvent(tx, row.id, `Confirmed received by ${req.user.name}.`, req.user.id);
+  });
+  sendSms(row.sender_phone, `Mzigo: parcel ${row.label || ''} was confirmed received.`);
+  res.json({ ok: true });
 });
 
 customerRoutes.post('/parcels/:id/cancel', async (req, res) => {

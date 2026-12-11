@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS users (
   name           TEXT NOT NULL,
   phone          TEXT NOT NULL UNIQUE,
   password_hash  TEXT NOT NULL,
-  role           TEXT NOT NULL CHECK (role IN ('customer', 'transporter')),
+  role           TEXT NOT NULL CHECK (role IN ('customer', 'transporter', 'admin')),
   company_id     INTEGER REFERENCES companies(id),
   created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
   CHECK ((role = 'transporter') = (company_id IS NOT NULL))

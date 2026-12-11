@@ -97,6 +97,12 @@ function Details({ parcel: p, as, reload }) {
       </dl>
       <Chat parcelId={p.id} as={as} />
       <History events={data?.events} />
+      {as === 'receiver' && p.status === 'arrived' && (
+        <button onClick={() => action.run(async () => {
+          await api.post(`/my/parcels/${p.id}/confirm`);
+          await reload();
+        }, 'Delivery confirmed.')} disabled={action.busy}>Confirm delivery</button>
+      )}
       {as === 'sender' && p.status === 'booked' && (
         <button className="danger" onClick={cancel} disabled={action.busy}>Cancel booking</button>
       )}
